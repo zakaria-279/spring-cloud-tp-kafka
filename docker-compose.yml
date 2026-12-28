@@ -1,0 +1,24 @@
+name: tp-kafka
+
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: tp-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: tp-kafka
+    depends_on:
+      - zookeeper
+    ports:
+      # Port 9094 pour ne pas gêner un autre Kafka déjà lancé sur 9092
+      - "127.0.0.1:9094:9094"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9094
+      # Un seul broker, donc une seule copie des offsets
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
